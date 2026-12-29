@@ -2,1014 +2,1676 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>2027 台灣 × 上海 結婚登記工作台</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            canvas: '#F8F7F4',
-            surface: '#FFFFFF',
-            borderWarm: '#E6E2DA',
-            ink: '#2A2926',
-            muted: '#6E6B64',
-            sage: '#4A6B5D',
-            sageLight: '#EDF3F0',
-            terracotta: '#B06A4B',
-            terracottaLight: '#F7EFEA',
-            amberBg: '#FDF8EE',
-            amberBorder: '#EAD6B0',
-            amberText: '#8C5B18',
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    /* 細緻暖灰捲軸 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    /* =====================================================================
+       全域設計變數（極簡藝廊風格：米白背景、純白卡片、鼠尾草綠與柔和陶土色）
+       ===================================================================== */
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --border-warm: #E8E5DF;
+      --border-strong: #D5D0C7;
+      --text-ink: #2A2926;
+      --text-muted: #6E6B64;
+
+      /* 上海端：鼠尾草綠 */
+      --sh-color: #5F7161;
+      --sh-bg: #EFF3EF;
+      --sh-hover: #4D5E4F;
+
+      /* 台灣端：柔和陶土色 */
+      --tw-color: #B8735B;
+      --tw-bg: #F8EFEA;
+      --tw-hover: #9E5E48;
+
+      /* 效期與等待提示：暖琥珀色 */
+      --amber-bg: #FDF8EE;
+      --amber-border: #EAD6B0;
+      --amber-text: #8C5B18;
+
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(42, 41, 38, 0.04);
+      --shadow-md: 0 12px 28px rgba(42, 41, 38, 0.14);
     }
-    ::-webkit-scrollbar-track {
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      background-color: var(--bg-canvas);
+      color: var(--text-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* =====================================================================
+       頂部控制列（Sticky Header）
+       ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--sh-color);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-ink);
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      display: none;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      color: var(--tw-color);
+      border-color: var(--tw-color);
+      background-color: var(--tw-bg);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .date-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .date-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .date-input {
+      border: none;
       background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+      outline: none;
+      cursor: pointer;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #D8D3C9;
-      border-radius: 9999px;
+
+    .progress-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #BFB9AD;
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
     }
-    /* 手機版水平步驟列隱藏捲軸但保留滑動 */
-    .no-scrollbar::-webkit-scrollbar {
+
+    .progress-steps-text {
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .progress-docs-text {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: var(--border-warm);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--sh-color);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* =====================================================================
+       手機版：水平可滑動步驟切換列（顯示於 <= 820px）
+       ===================================================================== */
+    .mobile-step-bar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 10px 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-step-bar::-webkit-scrollbar {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    .mobile-step-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: max-content;
+    }
+
+    .mobile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-warm);
+      background-color: var(--bg-canvas);
+      color: var(--text-ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .mobile-pill.is-done {
+      background-color: var(--sh-bg);
+      border-color: rgba(95, 113, 97, 0.3);
+      color: var(--sh-color);
+    }
+
+    .mobile-pill.is-active {
+      background-color: var(--text-ink);
+      border-color: var(--text-ink);
+      color: #FFFFFF;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pill-dot.tw { background-color: var(--tw-color); }
+    .pill-dot.sh { background-color: var(--sh-color); }
+    .mobile-pill.is-active .pill-dot.tw { background-color: #E2A18A; }
+    .mobile-pill.is-active .pill-dot.sh { background-color: #9BB89E; }
+
+    /* =====================================================================
+       主體版面（手機單欄正常流；桌面 > 820px 左右分割 34% / 66%）
+       ===================================================================== */
+    .app-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 桌面側邊欄（手機隱藏） */
+    .desktop-sidebar {
+      display: none;
+    }
+
+    .workspace {
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* =====================================================================
+       步驟詳情卡片（右側工作台 / 手機主體）
+       ===================================================================== */
+    .detail-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .detail-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .step-code {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .loc-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .loc-badge.tw {
+      background-color: var(--tw-bg);
+      color: var(--tw-color);
+    }
+
+    .loc-badge.sh {
+      background-color: var(--sh-bg);
+      color: var(--sh-color);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--bg-canvas);
+      color: var(--text-muted);
+    }
+
+    .status-badge.done {
+      background-color: var(--sh-bg);
+      color: var(--sh-color);
+    }
+
+    .detail-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-ink);
+      line-height: 1.3;
+    }
+
+    .detail-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+      margin-bottom: 10px;
+    }
+
+    .section-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 時間與地點資訊格 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .info-box {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-ink);
+    }
+
+    .location-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 14px;
+      color: var(--text-ink);
+    }
+
+    .location-box svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--text-muted);
+    }
+
+    /* 效期警告盒 */
+    .warning-box {
+      margin-top: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      color: var(--amber-text);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .warning-box svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* 文件清單 */
+    .docs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .docs-counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .docs-counter.all-done {
+      color: var(--sh-color);
+      background-color: var(--sh-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .checklist {
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--bg-surface);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-warm);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .check-item:last-child {
+      border-bottom: none;
+    }
+
+    .check-item:hover {
+      background-color: var(--bg-canvas);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--sh-color);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-text {
+      font-size: 14px;
+      color: var(--text-ink);
+      line-height: 1.5;
+    }
+
+    .check-item.checked .check-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    /* 注意事項 */
+    .tips-box {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text-ink);
+      line-height: 1.6;
+    }
+
+    /* 個人備註 */
+    .memo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .memo-status {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .memo-textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-canvas);
+      font-size: 14px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .memo-textarea:focus {
+      background-color: var(--bg-surface);
+      border-color: var(--sh-color);
+    }
+
+    /* 底部操作列 */
+    .detail-footer {
+      padding: 16px 20px;
+      background-color: var(--bg-canvas);
+      border-top: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-warm);
+      background-color: var(--bg-surface);
+      color: var(--text-ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--border-warm);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: none;
+      background-color: var(--sh-color);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      min-width: 180px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--sh-hover);
+    }
+
+    .btn-toggle-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-warm);
+      background-color: var(--bg-canvas);
+      color: var(--text-ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-toggle-done.is-done {
+      background-color: var(--sh-bg);
+      border-color: rgba(95, 113, 97, 0.35);
+      color: var(--sh-color);
+    }
+
+    /* =====================================================================
+       桌面版斷點（> 820px）：左右分割工作台（34% / 66%）
+       ===================================================================== */
+    @media (min-width: 821px) {
+      .header-inner {
+        padding: 14px 24px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand-title {
+        font-size: 18px;
+      }
+
+      .brand-sub {
+        display: block;
+      }
+
+      .header-controls {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .progress-box {
+        width: 220px;
+      }
+
+      .mobile-step-bar {
+        display: none;
+      }
+
+      .app-main {
+        padding: 24px 24px 48px;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 24px;
+      }
+
+      .desktop-sidebar {
+        display: block;
+        width: 34%;
+        flex-shrink: 0;
+      }
+
+      .workspace {
+        width: 66%;
+      }
+
+      .detail-header {
+        padding: 24px 28px;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+
+      .detail-body {
+        padding: 24px 28px;
+      }
+
+      .detail-footer {
+        padding: 18px 28px;
+      }
+
+      .btn-primary {
+        flex: 0 0 auto;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      /* 桌面版左側步驟清單樣式 */
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding: 0 4px;
+      }
+
+      .sidebar-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+      }
+
+      .sidebar-legend {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .step-node {
+        position: relative;
+      }
+
+      .step-card-btn {
+        width: 100%;
+        text-align: left;
+        padding: 13px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-warm);
+        background-color: var(--bg-surface);
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .step-card-btn:hover {
+        border-color: var(--border-strong);
+      }
+
+      .step-card-btn.is-active {
+        border-color: var(--text-ink);
+        box-shadow: 0 0 0 1px var(--text-ink);
+      }
+
+      .step-card-btn.is-done {
+        background-color: rgba(255, 255, 255, 0.7);
+      }
+
+      .step-indicator {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--border-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .step-card-btn.is-done .step-indicator {
+        background-color: var(--sh-color);
+        border-color: var(--sh-color);
+        color: #FFFFFF;
+      }
+
+      .step-card-btn.is-active:not(.is-done) .step-indicator {
+        border-color: var(--text-ink);
+        color: var(--text-ink);
+      }
+
+      .step-card-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .step-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+
+      .step-card-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-ink);
+        margin-bottom: 4px;
+      }
+
+      .step-card-btn.is-done .step-card-title {
+        color: var(--text-muted);
+        text-decoration: line-through;
+      }
+
+      .step-card-date {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .wait-connector {
+        display: flex;
+        align-items: center;
+        padding: 8px 0 8px 23px;
+        position: relative;
+      }
+
+      .wait-connector::before {
+        content: "";
+        position: absolute;
+        left: 23px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background-color: var(--border-warm);
+      }
+
+      .wait-badge {
+        position: relative;
+        margin-left: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background-color: var(--amber-bg);
+        border: 1px solid var(--amber-border);
+        color: var(--amber-text);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .plain-connector {
+        height: 10px;
+        margin-left: 23px;
+        border-left: 2px solid var(--border-warm);
+      }
+    }
+
+    /* =====================================================================
+       自訂重設確認對話框（Modal）與輕量提示（Toast）
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(42, 41, 38, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      max-width: 380px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-danger {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--tw-color);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--tw-hover);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background-color: var(--text-ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
-<body class="bg-canvas text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-sageLight selection:text-sage">
+<body>
 
-  <!-- 頂部控制列（Sticky Header） -->
-  <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-borderWarm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+  <!-- 頂部控制列 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">2027 台灣 × 上海 結婚登記工作台</h1>
+            <p class="brand-sub">輸入預計上海登記日，自動推算兩岸 8 步驟時程與效期死線</p>
+          </div>
+        </div>
 
-    <!-- 左側：標題 -->
-    <div class="flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-sage text-surface flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        <button type="button" id="resetBtn" class="btn-reset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-ink leading-snug">
-            2027 台灣 × 上海 結婚登記工作台
-          </h1>
-          <p class="text-xs text-muted hidden sm:block">輸入預計上海登記日，即時倒推兩岸 8 步驟時程與效期死線</p>
-        </div>
+          重設進度
+        </button>
       </div>
 
-      <!-- 手機版重設進度按鈕 -->
-      <button
-        id="resetBtnMobile"
-        type="button"
-        class="lg:hidden text-xs font-medium text-muted hover:text-terracotta px-2.5 py-1.5 rounded-lg border border-borderWarm hover:border-terracotta/40 transition-colors"
-      >
-        重設進度
-      </button>
+      <div class="header-controls">
+        <div class="date-box">
+          <label for="targetDateInput" class="date-label">預計上海登記日</label>
+          <input type="date" id="targetDateInput" class="date-input" value="2027-05-20" />
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span id="overallStepsText" class="progress-steps-text">0/8 步驟 (0%)</span>
+            <span id="overallDocsText" class="progress-docs-text">文件已備齊 0/35</span>
+          </div>
+          <div class="progress-track">
+            <div id="overallProgressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <!-- 右側：日期倒推控制器 + 整體進度條 + 桌面版重設按鈕 -->
-    <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
-      <!-- 日期倒推控制器 -->
-      <div class="flex items-center gap-2.5 bg-canvas px-3 py-1.5 rounded-xl border border-borderWarm">
-        <label for="targetDateInput" class="text-xs font-medium text-muted whitespace-nowrap">
-          預計上海登記日
-        </label>
-        <input
-          id="targetDateInput"
-          type="date"
-          value="2027-05-20"
-          class="bg-transparent text-sm font-semibold text-ink focus:outline-none cursor-pointer"
-        />
-      </div>
-
-      <!-- 整體進度條 -->
-      <div class="flex-1 sm:w-56 md:w-64">
-        <div class="flex items-center justify-between text-xs mb-1">
-          <span class="font-semibold text-ink" id="overallStepsText">0/8 步驟 (0%)</span>
-          <span class="text-muted" id="overallDocsText">文件 0/0</span>
-        </div>
-        <div class="w-full h-2 bg-borderWarm/80 rounded-full overflow-hidden">
-          <div
-            id="overallProgressBar"
-            class="h-full bg-sage rounded-full transition-all duration-300"
-            style="width: 0%"
-          ></div>
-        </div>
-      </div>
-
-      <!-- 桌面版重設進度按鈕 -->
-      <button
-        id="resetBtnDesktop"
-        type="button"
-        class="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-terracotta px-3 py-2 rounded-xl border border-borderWarm hover:border-terracotta/40 bg-surface transition-colors shrink-0"
-      >
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-        重設進度
-      </button>
-    </div>
-
-  </div>
-</div>
   </header>
 
-  <!-- 手機版：水平可滑動步驟切換列 -->
-  <nav class="lg:hidden bg-surface border-b border-borderWarm sticky top-[116px] sm:top-[106px] z-20">
-    <div id="mobileStepNav" class="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-2.5">
-      <!-- 由 JS 動態渲染 -->
-    </div>
+  <!-- 手機版：水平可滑動 8 步驟選擇列 -->
+  <nav class="mobile-step-bar" aria-label="步驟導覽">
+    <div id="mobileStepList" class="mobile-step-list"></div>
   </nav>
 
-  <!-- 主體工作區：桌面端左右分割（左側 34% / 右側 66%） -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 lg:py-7">
-    <div class="flex flex-col lg:flex-row gap-6 items-start">
-
-  <!-- 左側導覽列（8 步驟垂直流程圖，桌面端約 34%） -->
-  <aside class="hidden lg:block lg:w-[34%] shrink-0 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1.5 pb-6">
-    <div class="flex items-center justify-between mb-3 px-1">
-      <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">8 步驟垂直流程</h2>
-      <div class="flex items-center gap-3 text-[11px] text-muted">
-        <span class="inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-terracotta"></span>台灣端
-        </span>
-        <span class="inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-sage"></span>上海端
-        </span>
+  <!-- 主體工作區 -->
+  <main class="app-main">
+    <!-- 桌面版左側：8 步驟垂直流程（34%） -->
+    <aside class="desktop-sidebar" aria-label="步驟流程圖">
+      <div class="sidebar-header">
+        <span class="sidebar-title">8 步驟辦理流程</span>
+        <div class="sidebar-legend">
+          <span class="legend-item"><span class="pill-dot tw"></span>台灣</span>
+          <span class="legend-item"><span class="pill-dot sh"></span>上海</span>
+        </div>
       </div>
-    </div>
-    <div id="desktopStepNav" class="relative">
-      <!-- 由 JS 動態渲染 8 個步驟卡片與等待時間連接線 -->
-    </div>
-  </aside>
+      <div id="desktopStepList"></div>
+    </aside>
 
-  <!-- 右側行動工作台（桌面端約 66%，手機端 100%） -->
-  <section class="w-full lg:w-[66%] min-w-0">
-    <div id="workbenchCard" class="bg-surface border border-borderWarm rounded-2xl shadow-sm overflow-hidden">
-      <!-- 由 JS 動態渲染當前選中步驟 -->
-    </div>
-  </section>
-
-</div>
+    <!-- 右側工作台 / 手機主畫面（66% / 100%） -->
+    <section class="workspace">
+      <div id="detailCard" class="detail-card"></div>
+    </section>
   </main>
 
-  <!-- 自訂重設確認 Modal（不使用 window.confirm） -->
-  <div
-    id="resetModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="resetModalTitle"
-  >
-    <div class="bg-surface border border-borderWarm rounded-2xl max-w-sm w-full p-6 shadow-xl">
-      <h3 id="resetModalTitle" class="text-base font-semibold text-ink mb-2">確定要重設所有進度嗎？</h3>
-      <p class="text-sm text-muted leading-relaxed mb-6">
-        此操作將清除所有步驟狀態、文件勾選紀錄與個人備註，並將「預計上海登記日」恢復為預設值（2027-05-20）。
-      </p>
-      <div class="flex items-center justify-end gap-2.5">
-        <button
-          id="cancelResetBtn"
-          type="button"
-          class="px-4 py-2 text-sm font-medium text-muted hover:text-ink rounded-xl border border-borderWarm hover:bg-canvas transition-colors"
-        >
-          取消
-        </button>
-        <button
-          id="confirmResetBtn"
-          type="button"
-          class="px-4 py-2 text-sm font-medium text-surface bg-terracotta hover:bg-[#96583C] rounded-xl transition-colors"
-        >
-          確認重設
-        </button>
+  <!-- 重設確認 Modal -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle" class="modal-title">確定要重設所有進度嗎？</h2>
+      <p class="modal-desc">此動作將清除所有步驟完成狀態、文件勾選紀錄與個人備註，並將預計上海登記日恢復為 2027-05-20。</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelResetBtn" class="btn-secondary">取消</button>
+        <button type="button" id="confirmResetBtn" class="btn-danger">確認重設</button>
       </div>
     </div>
   </div>
 
   <!-- 輕量提示 Toast -->
-  <div
-    id="toast"
-    class="fixed bottom-5 right-5 z-40 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-ink text-surface text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"
-  >
-    已儲存變更
-  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // =
-    // 1. 8 個步驟完整資料與日期推算邏輯
-    // =
-    const STORAGE_KEY = 'tw_sh_marriage_workbench_2027_v2';
-    const DEFAULT_TARGET_DATE = '2027-05-20';
+    (function () {
+      'use strict';
 
-    const STEPS_DATA = [
-      {
-        id: 1,
-        title: '辦單身與無血緣公證',
-        location: '台灣',
-        offsetStart: -60,
-        offsetEnd: -45,
-        waitAfter: '海基會寄送副本至上海（約 3～4 週）',
-        timeDesc: '當天辦完；副本寄到上海需 3～4 週',
-        where: '台灣任一戶政事務所 → 各地方法院公證處或民間公證人事務所',
-        docs: [
-          '台灣國民身分證正本與印章',
-          '個人現戶全戶戶籍謄本 5 份（記事欄不可省略）',
-          '男方大陸居民身分證清晰照片（核對姓名、出生年月日、18碼證號、住址）',
-          '（若曾離婚或喪偶）相關證明影本 5 份'
-        ],
-        tips: [
-          '現場填寫無配偶及無血緣關係聲明書。',
-          '正本自行帶往上海，副本由公證處透過海基會寄往上海市公證協會。',
-          '繁體字姓名務必與男方證件核對無誤。'
-        ],
-        getWarningBox: (targetDate) => {
-          const suggestedDate = addDays(targetDate, -60);
-          const expiryDate = addMonths(suggestedDate, 6);
-          return {
-            title: '單身證明 6 個月效期截止日',
-            text: `自建議辦理日（${formatDate(suggestedDate)}）起算 6 個月內有效，效期截止日為 ${formatDate(expiryDate)}，請務必於此日期前完成上海結婚登記。`
-          };
+      // =====================================================================
+      // 1. 8 個步驟完整資料（繁體中文）
+      // =====================================================================
+      const STORAGE_KEY = 'marriage_wb_v2';
+      const DEFAULT_DATE = '2027-05-20';
+
+      const STEPS = [
+        {
+          id: 1,
+          loc: 'tw',
+          locLabel: '台灣',
+          shortTitle: '單身與無血緣公證',
+          title: '辦單身與無血緣公證',
+          offsetStart: -60,
+          offsetEnd: -45,
+          waitAfter: '海基會寄送副本至上海（約 3～4 週）',
+          where: '台灣戶政事務所 → 法院或民間公證處',
+          duration: '當天辦完，海基會寄送至上海約 3～4 週（效期 6 個月）',
+          docs: [
+            '台灣國民身分證正本',
+            '印章',
+            '個人現戶全戶戶籍謄本 5 份（記事欄不可省略）',
+            '男方大陸身分證照片（姓名 / 出生日 / 18碼證號 / 住址）'
+          ],
+          note: '無血緣聲明書須填寫男方正確資料；效期僅 6 個月，不宜太早辦。',
+          getWarning: function (targetDate) {
+            const start = addDays(targetDate, -60);
+            const expiry = addMonths(start, 6);
+            return '單身證明 6 個月效期截止日：以建議開始日（' + fmtDate(start) + '）起算，效期至 ' + fmtDate(expiry) + ' 止，請務必於此日期前完成上海登記。';
+          }
+        },
+        {
+          id: 2,
+          loc: 'sh',
+          locLabel: '上海',
+          shortTitle: '核驗單身證明',
+          title: '核驗單身證明',
+          offsetStart: -14,
+          offsetEnd: -3,
+          waitAfter: null,
+          where: '上海市公證協會',
+          duration: '確認副本寄達後，現場當天完成',
+          docs: [
+            '台灣單身與無血緣公證書正本',
+            '有效台胞證（或台灣居民居住證）'
+          ],
+          note: '出發前務必先致電上海市公證協會確認海基會副本已送達。',
+          getWarning: null
+        },
+        {
+          id: 3,
+          loc: 'sh',
+          locLabel: '上海',
+          shortTitle: '上海結婚登記',
+          title: '上海結婚登記',
+          offsetStart: 0,
+          offsetEnd: 0,
+          waitAfter: null,
+          where: '上海市婚姻（收養）登記中心（須先線上預約）',
+          duration: '現場當天領取《結婚證》',
+          docs: [
+            '台灣方台胞證（或居住證）正本',
+            '台灣國民身分證正本',
+            '核驗後的單身與無血緣證明',
+            '男方大陸居民身分證正本',
+            '2 寸雙方紅底或藍底合影照 3 張'
+          ],
+          note: '涉台婚姻須至指定機關辦理，請提前透過「隨申辦」或上海民政公眾號預約。',
+          getWarning: null
+        },
+        {
+          id: 4,
+          loc: 'sh',
+          locLabel: '上海',
+          shortTitle: '辦結婚公證書',
+          title: '辦結婚公證書',
+          offsetStart: 0,
+          offsetEnd: 3,
+          waitAfter: '公證處寄送副本至台灣海基會（約 3～4 週）',
+          where: '上海市具涉台公證資格的公證處',
+          duration: '當天辦完，副本寄回台灣海基會約 3～4 週',
+          docs: [
+            '雙方身分證件正本',
+            '剛領取的大陸《結婚證》正本'
+          ],
+          note: '若未來計畫邀公婆或外婆來台宴客，建議此時「順便一起辦理親屬關係公證書」寄回台灣，省去重跑時間。',
+          getWarning: null
+        },
+        {
+          id: 5,
+          loc: 'tw',
+          locLabel: '台灣',
+          shortTitle: '海基會文書驗證',
+          title: '海基會文書驗證',
+          offsetStart: 30,
+          offsetEnd: 40,
+          waitAfter: null,
+          where: '台灣海基會（台北 / 台中 / 高雄）',
+          duration: '確認副本寄達後，現場當天完成',
+          docs: [
+            '上海結婚公證書正本',
+            '台灣方身分證正本',
+            '文書驗證申請表',
+            '規費新台幣 300 元'
+          ],
+          note: '先致電或上網查詢海基會是否已收到上海公證處寄來的副本。',
+          getWarning: null
+        },
+        {
+          id: 6,
+          loc: 'tw',
+          locLabel: '台灣',
+          shortTitle: '申請團聚入台證',
+          title: '申請團聚入台證',
+          offsetStart: 35,
+          offsetEnd: 45,
+          waitAfter: '移民署審核團聚申請（約 1～2 個月）',
+          where: '台灣移民署各地服務站',
+          duration: '審核約 1～2 個月',
+          docs: [
+            '海基會驗證後的結婚公證書正影本',
+            '團聚申請書與初次申請資料表',
+            '男方 2 吋白底照片 1 張',
+            '男方大陸身分證影本',
+            '台灣方身分證與戶口名簿正影本',
+            '保證書與規費新台幣 600 元'
+          ],
+          note: '審核期間移民署可能安排訪查，請保持電話暢通。',
+          getWarning: null
+        },
+        {
+          id: 7,
+          loc: 'tw',
+          locLabel: '台灣',
+          shortTitle: '機場面談',
+          title: '機場面談',
+          offsetStart: 95,
+          offsetEnd: 105,
+          waitAfter: null,
+          where: '台灣入境機場（須先線上預約）',
+          duration: '入境當天約 30～60 分鐘',
+          docs: [
+            '團聚入出境許可證正本',
+            '男方效期 6 個月以上大通證或護照',
+            '男方大陸身分證正本',
+            '台灣方身分證或護照',
+            '回程機票',
+            '面談預約回執',
+            '交往照片等佐證資料'
+          ],
+          note: '須提前向國境事務大隊預約；通過後會加蓋「通過面談，請於 30 日內憑辦理結婚登記」章戳。',
+          getWarning: null
+        },
+        {
+          id: 8,
+          loc: 'tw',
+          locLabel: '台灣',
+          shortTitle: '台灣結婚登記',
+          title: '台灣結婚登記',
+          offsetStart: 96,
+          offsetEnd: 125,
+          waitAfter: null,
+          where: '台灣任一戶政事務所',
+          duration: '現場當天完成（須於面談通過後 30 日內辦理）',
+          docs: [
+            '海基會驗證後的結婚公證書正本',
+            '蓋有通過面談章戳的團聚入台證',
+            '台灣方身分證與戶口名簿正本',
+            '印章',
+            '2 年內證件照 1 張（換發新身分證）'
+          ],
+          note: '完成此步驟後兩岸婚姻皆正式生效，若要幫男方辦依親居留證可接著啟動。',
+          getWarning: function (targetDate) {
+            const estInterview = addDays(targetDate, 95);
+            const deadline = addDays(estInterview, 30);
+            return '通過面談後 30 日內登記死線：以預估面談日（' + fmtDate(estInterview) + '）推算，須於 ' + fmtDate(deadline) + ' 前完成台灣戶政登記。';
+          }
         }
-      },
-      {
-        id: 2,
-        title: '核驗單身證明',
-        location: '上海',
-        offsetStart: -7,
-        offsetEnd: -1,
-        waitAfter: null,
-        timeDesc: '現場當天完成',
-        where: '上海市公證協會',
-        docs: [
-          '台灣單身與無血緣公證書正本',
-          '有效台胞證（或台灣居民居住證）'
-        ],
-        tips: [
-          '出發前務必先向上海市公證協會確認海基會副本已寄達。',
-          '現場核對正副本無誤並開立核驗證明。'
-        ],
-        getWarningBox: null
-      },
-      {
-        id: 3,
-        title: '上海結婚登記',
-        location: '上海',
-        offsetStart: 0,
-        offsetEnd: 0,
-        waitAfter: null,
-        timeDesc: '現場當天領取結婚證',
-        where: '上海市婚姻（收養）登記中心（須提前於「隨申辦」App、支付寶或上海民政微信公眾號線上預約）',
-        docs: [
-          '台灣方有效台胞證（或居住證）正本',
-          '台灣國民身分證正本',
-          '經上海公證協會核驗之單身與無血緣聲明書',
-          '男方有效大陸居民身分證正本',
-          '近期 2 吋紅底或藍底雙方免冠合影照 3 張'
-        ],
-        tips: [
-          '涉台婚姻須至指定機關辦理。',
-          '依 2025 年修訂之《婚姻登記條例》，內地居民已不強制要求戶口簿。'
-        ],
-        getWarningBox: null
-      },
-      {
-        id: 4,
-        title: '辦結婚公證書',
-        location: '上海',
-        offsetStart: 0,
-        offsetEnd: 2,
-        waitAfter: '公證處寄送副本至台灣海基會（約 3～4 週）',
-        timeDesc: '當天辦完；副本寄回台灣需 3～4 週',
-        where: '上海市任一具涉台公證資格的公證處',
-        docs: [
-          '雙方身分證件正本（台胞證/台灣身分證、大陸身分證）',
-          '剛領取之大陸《結婚證》正本',
-          '（選配：規劃邀公婆或外婆來台）男方與父母/外婆之戶籍或出生證明文件'
-        ],
-        tips: [
-          '正本帶回台灣，副本由公證處寄往台灣海基會。',
-          '若未來計畫邀男方父母或外婆來台參加婚宴，強烈建議此時順便加辦「親屬關係公證書」一併寄回台灣。'
-        ],
-        getWarningBox: null
-      },
-      {
-        id: 5,
-        title: '海基會文書驗證',
-        location: '台灣',
-        offsetStart: 30,
-        offsetEnd: 40,
-        waitAfter: null,
-        timeDesc: '現場當天完成',
-        where: '台灣海基會（台北本會或中、南區服務處）',
-        docs: [
-          '上海結婚公證書正本',
-          '台灣國民身分證正本',
-          '文書驗證申請表',
-          '規費新台幣 300 元',
-          '（若有順辦）親屬關係公證書正本'
-        ],
-        tips: [
-          '前往前先透過海基會官網或電話查詢上海寄出的副本是否已送達，以免白跑一趟。'
-        ],
-        getWarningBox: null
-      },
-      {
-        id: 6,
-        title: '申請團聚入台證',
-        location: '台灣',
-        offsetStart: 35,
-        offsetEnd: 45,
-        waitAfter: '移民署審核團聚申請（約 1～2 個月）',
-        timeDesc: '審核約 1～2 個月',
-        where: '台灣各地移民署服務站',
-        docs: [
-          '經海基會驗證之結婚公證書正影本',
-          '團聚申請書',
-          '男方 2 吋白底照片 1 張',
-          '男方大陸身分證影本',
-          '台灣方身分證與戶口名簿正影本',
-          '親自簽名之保證書',
-          '來臺團聚資料表（初次申請須附）',
-          '規費新台幣 600 元'
-        ],
-        tips: [
-          '審核通過後核發「入出境許可證（團聚證）」。',
-          '審核期間須配合可能的電話或實地訪視。'
-        ],
-        getWarningBox: null
-      },
-      {
-        id: 7,
-        title: '機場面談',
-        location: '台灣',
-        offsetStart: 85,
-        offsetEnd: 100,
-        waitAfter: null,
-        timeDesc: '入境當天約 30～60 分鐘',
-        where: '台灣入境機場（或港口）移民署國境事務大隊（須先線上預約面談時間）',
-        docs: [
-          '團聚入出境許可證正本',
-          '男方效期 6 個月以上之大通證或護照',
-          '男方大陸身分證正本',
-          '台灣方身分證或護照',
-          '回程機票',
-          '線上預約面談回執',
-          '交往照片等佐證資料（備查）'
-        ],
-        tips: [
-          '雙方須同時到場接受面談（通常分開詢問交往細節）。',
-          '通過後移民署會在入出境許可證上加蓋「通過面談，請於 30 日內憑辦理結婚登記」章戳。'
-        ],
-        getWarningBox: null
-      },
-      {
-        id: 8,
-        title: '台灣結婚登記',
-        location: '台灣',
-        offsetStart: 90,
-        offsetEnd: 120,
-        waitAfter: null,
-        timeDesc: '現場當天完成',
-        where: '台灣任一戶政事務所',
-        docs: [
-          '經海基會驗證之結婚公證書正本',
-          '蓋有通過面談章戳之團聚入出境許可證',
-          '台灣方國民身分證、戶口名簿、印章（或簽名）',
-          '2 年內證件照 1 張（換發新身分證用）'
-        ],
-        tips: [
-          '完成登記後即在兩岸皆具備法律效力。',
-          '接著即可為男方辦理「依親居留證」或為男方父母申請來台探親。'
-        ],
-        getWarningBox: (targetDate) => {
-          const estInterviewDate = addDays(targetDate, 90);
-          const deadlineDate = addDays(targetDate, 120);
-          return {
-            title: '通過面談後 30 日內登記死線',
-            text: `須於通過面談日起 30 日內完成戶政登記。以預估面談日 ${formatDate(estInterviewDate)} 推算，登記截止日為 ${formatDate(deadlineDate)}。`
-          };
-        }
-      }
-    ];
-
-    // =
-    // 2. 狀態管理與 localStorage 持久化
-    // =
-    function createDefaultState() {
-      const statuses = {};
-      const checkedDocs = {};
-      const notes = {};
-      STEPS_DATA.forEach(step => {
-        statuses[step.id] = 'todo'; // 'todo' | 'in-progress' | 'done'
-        checkedDocs[step.id] = step.docs.map(() => false);
-        notes[step.id] = '';
-      });
-      return {
-        targetDate: DEFAULT_TARGET_DATE,
-        activeStepId: 1,
-        statuses,
-        checkedDocs,
-        notes
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        const fallback = createDefaultState();
-        return {
-          targetDate: parsed.targetDate || fallback.targetDate,
-          activeStepId: parsed.activeStepId || 1,
-          statuses: { ...fallback.statuses, ...(parsed.statuses || {}) },
-          checkedDocs: { ...fallback.checkedDocs, ...(parsed.checkedDocs || {}) },
-          notes: { ...fallback.notes, ...(parsed.notes || {}) }
-        };
-      } catch (e) {
-        return createDefaultState();
-      }
-    }
-
-    let state = loadState();
-    let toastTimer = null;
-
-    function saveState(toastMsg = false) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (toastMsg) showToast(toastMsg);
-      } catch (e) {
-        console.error('儲存進度失敗：', e);
-      }
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'translate-y-2');
-      el.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-2');
-        el.classList.remove('opacity-100', 'translate-y-0');
-      }, 1800);
-    }
-
-    // =
-    // 3. 日期計算輔助函式
-    // =
-    function parseISODate(str) {
-      const [y, m, d] = (str || DEFAULT_TARGET_DATE).split('-').map(Number);
-      return new Date(y, (m || 1) - 1, d || 1);
-    }
-
-    function addDays(date, days) {
-      const d = new Date(date.getTime());
-      d.setDate(d.getDate() + days);
-      return d;
-    }
-
-    function addMonths(date, months) {
-      const d = new Date(date.getTime());
-      d.setMonth(d.getMonth() + months);
-      return d;
-    }
-
-    function formatDate(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}/${m}/${d}`;
-    }
-
-    function formatShortDate(date) {
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${m}/${d}`;
-    }
-
-    function getStepDateRange(step, targetDateObj, compact = false) {
-      const start = addDays(targetDateObj, step.offsetStart);
-      const end = addDays(targetDateObj, step.offsetEnd);
-      if (step.offsetStart = step.offsetEnd) {
-        return compact ? `${formatDate(start)}（當天）` : `${formatDate(start)}（預計上海登記日當天）`;
-      }
-      if (compact) {
-        if (start.getFullYear() = end.getFullYear()) {
-          return `${start.getFullYear()}/${formatShortDate(start)} – ${formatShortDate(end)}`;
-        }
-        return `${formatDate(start)} – ${formatDate(end)}`;
-      }
-      return `${formatDate(start)} ～ ${formatDate(end)}`;
-    }
-
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    // =
-    // 4. 介面渲染函式
-    // =
-    // 鼠尾草綠 (#4A6B5D) 區分上海端，柔和陶土色 (#B06A4B) 區分台灣端
-    function getLocationBadgeHTML(location, compact = false) {
-      const isShanghai = location = '上海';
-      const classes = isShanghai
-        ? 'bg-sageLight text-sage'
-        : 'bg-terracottaLight text-terracotta';
-      const pad = compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs';
-      return `<span class="inline-flex items-center font-medium rounded-md ${classes} ${pad}">${location}</span>`;
-    }
-
-    function getStatusDotHTML(status) {
-      if (status = 'done') {
-        return `<span class="w-2.5 h-2.5 rounded-full bg-sage ring-4 ring-sageLight shrink-0" title="已完成"></span>`;
-      }
-      if (status = 'in-progress') {
-        return `<span class="w-2.5 h-2.5 rounded-full bg-terracotta ring-4 ring-terracottaLight shrink-0" title="進行中"></span>`;
-      }
-      return `<span class="w-2.5 h-2.5 rounded-full bg-[#D1CCC2] shrink-0" title="未開始"></span>`;
-    }
-
-    function updateOverallProgress() {
-      const completedSteps = STEPS_DATA.filter(s => state.statuses[s.id] = 'done').length;
-      const stepsPct = Math.round((completedSteps / STEPS_DATA.length) * 100);
-
-      let totalDocs = 0;
-      let checkedDocsCount = 0;
-      STEPS_DATA.forEach(s => {
-        const arr = state.checkedDocs[s.id] || [];
-        totalDocs += s.docs.length;
-        checkedDocsCount += arr.filter(Boolean).length;
-      });
-
-      document.getElementById('overallStepsText').textContent = `${completedSteps}/${STEPS_DATA.length} 步驟 (${stepsPct}%)`;
-      document.getElementById('overallDocsText').textContent = `文件已備齊 ${checkedDocsCount}/${totalDocs}`;
-      document.getElementById('overallProgressBar').style.width = `${stepsPct}%`;
-    }
-
-    function renderDesktopNav() {
-      const container = document.getElementById('desktopStepNav');
-      const targetDateObj = parseISODate(state.targetDate);
-
-      let html = '';
-      STEPS_DATA.forEach((step, idx) => {
-        const isActive = step.id = state.activeStepId;
-        const status = state.statuses[step.id];
-        const docsArr = state.checkedDocs[step.id] || [];
-        const checkedCount = docsArr.filter(Boolean).length;
-        const totalCount = step.docs.length;
-        const dateRange = getStepDateRange(step, targetDateObj, true);
-
-        const cardClasses = isActive
-          ? 'bg-surface border-ink shadow-sm ring-1 ring-ink/10'
-          : status = 'done'
-            ? 'bg-surface/65 border-borderWarm hover:bg-surface hover:border-[#CFCAC0]'
-            : 'bg-surface border-borderWarm hover:border-[#CFCAC0]';
-
-        html += `
-          <div class="relative">
-            <!-- 垂直流程連接線 -->
-            ${idx < STEPS_DATA.length - 1 ? '<div class="absolute left-[19px] top-9 bottom-[-20px] w-[1.5px] bg-borderWarm z-0"></div>' : ''}
-
-            <button
-              type="button"
-              onclick="selectStep(${step.id})"
-              class="relative z-10 w-full text-left p-3.5 rounded-xl border transition-all duration-150 ${cardClasses}"
-            >
-              <div class="flex items-start gap-3">
-                <div class="flex flex-col items-center pt-1 shrink-0">
-                  ${getStatusDotHTML(status)}
-                </div>
-
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2 mb-1">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="text-xs font-semibold text-muted">0${step.id}</span>
-                      ${getLocationBadgeHTML(step.location, true)}
-                    </div>
-                    <span class="text-[11px] font-medium ${checkedCount = totalCount ? 'text-sage' : 'text-muted'}">
-                      ${checkedCount}/${totalCount}
-                    </span>
-                  </div>
-                  <div class="text-sm font-semibold truncate ${status = 'done' ? 'text-muted line-through decoration-borderWarm' : 'text-ink'}">
-                    ${step.title}
-                  </div>
-                  <div class="text-[11px] text-muted mt-1 flex items-center gap-1">
-                    <svg class="w-3 h-3 opacity-70 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    <span>${dateRange}</span>
-                  </div>
-                </div>
-              </div>
-            </button>
-
-            <!-- 跨海寄送或審核等待時間連接線標籤 -->
-            ${step.waitAfter ? `
-              <div class="relative z-10 flex items-center gap-2 pl-9 py-2.5">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-amberText bg-amberBg border border-amberBorder px-2.5 py-0.5 rounded-full">
-                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  ${step.waitAfter}
-                </span>
-              </div>
-            ` : (idx < STEPS_DATA.length - 1 ? '<div class="h-2.5"></div>' : '')}
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
-    }
-
-    function renderMobileNav() {
-      const container = document.getElementById('mobileStepNav');
-      let html = '';
-      STEPS_DATA.forEach(step => {
-        const isActive = step.id = state.activeStepId;
-        const status = state.statuses[step.id];
-        const pillClasses = isActive
-          ? 'bg-ink text-surface border-ink'
-          : status = 'done'
-            ? 'bg-sageLight text-sage border-sage/20'
-            : 'bg-canvas text-ink border-borderWarm';
-
-        html += `
-          <button
-            type="button"
-            onclick="selectStep(${step.id})"
-            id="mobile-step-${step.id}"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors ${pillClasses}"
-          >
-            <span class="opacity-75">0${step.id}</span>
-            <span>${step.title}</span>
-            ${status = 'done' ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-          </button>
-        `;
-      });
-      container.innerHTML = html;
-
-      const activeEl = document.getElementById(`mobile-step-${state.activeStepId}`);
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
-    }
-
-    function renderWorkbench() {
-      const container = document.getElementById('workbenchCard');
-      const step = STEPS_DATA.find(s => s.id = state.activeStepId) || STEPS_DATA[0];
-      const targetDateObj = parseISODate(state.targetDate);
-      const status = state.statuses[step.id];
-      const docsArr = state.checkedDocs[step.id] || [];
-      const checkedCount = docsArr.filter(Boolean).length;
-      const totalDocs = step.docs.length;
-      const stepDocsPct = totalDocs > 0 ? Math.round((checkedCount / totalDocs) * 100) : 0;
-      const dateRange = getStepDateRange(step, targetDateObj, false);
-      const warningBox = step.getWarningBox ? step.getWarningBox(targetDateObj) : null;
-      const noteValue = state.notes[step.id] || '';
-
-      const statusOptions = [
-        { key: 'todo', label: '未開始' },
-        { key: 'in-progress', label: '進行中' },
-        { key: 'done', label: '已完成' }
       ];
 
-      container.innerHTML = `
-        <!-- 1. 步驟標題區 -->
-        <div class="p-5 sm:p-7 border-b border-borderWarm bg-surface">
-          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2 mb-2">
-                <span class="text-xs font-semibold tracking-wider text-muted uppercase">STEP 0${step.id} / 08</span>
-                ${getLocationBadgeHTML(step.location, false)}
-              </div>
-              <h2 class="text-xl sm:text-2xl font-bold text-ink tracking-tight">${step.title}</h2>
-            </div>
+      // =====================================================================
+      // 2. 狀態初始化與 localStorage 安全存取
+      // =====================================================================
+      function createDefaultState() {
+        const completedSteps = {};
+        const checkedDocs = {};
+        const notes = {};
+        STEPS.forEach(function (s) {
+          completedSteps[s.id] = false;
+          checkedDocs[s.id] = s.docs.map(function () { return false; });
+          notes[s.id] = '';
+        });
+        return {
+          targetDate: DEFAULT_DATE,
+          activeStepId: 1,
+          completedSteps: completedSteps,
+          checkedDocs: checkedDocs,
+          notes: notes
+        };
+      }
 
-            <!-- 三個可點擊切換的狀態按鈕 -->
-            <div class="inline-flex bg-canvas p-1 rounded-xl border border-borderWarm self-start shrink-0">
-              ${statusOptions.map(opt => {
-                const active = status = opt.key;
-                let btnStyle = 'text-muted hover:text-ink';
-                if (active) {
-                  if (opt.key = 'done') btnStyle = 'bg-sageLight text-sage font-semibold';
-                  else if (opt.key = 'in-progress') btnStyle = 'bg-terracottaLight text-terracotta font-semibold';
-                  else btnStyle = 'bg-surface text-ink font-semibold shadow-xs';
-                }
-                return `
-                  <button
-                    type="button"
-                    onclick="setStepStatus(${step.id}, '${opt.key}')"
-                    class="px-3 py-1.5 text-xs rounded-lg transition-all ${btnStyle}"
-                  >
-                    ${opt.label}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
+      function loadState() {
+        const fallback = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return fallback;
 
-        <!-- 主體四區塊 + 個人備註 -->
-        <div class="p-5 sm:p-7 space-y-7">
+          const state = {
+            targetDate: typeof parsed.targetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.targetDate)
+              ? parsed.targetDate
+              : DEFAULT_DATE,
+            activeStepId: Number(parsed.activeStepId) >= 1 && Number(parsed.activeStepId) <= STEPS.length
+              ? Number(parsed.activeStepId)
+              : 1,
+            completedSteps: {},
+            checkedDocs: {},
+            notes: {}
+          };
 
-          <!-- ① 時間與效期（自動推算） -->
-          <div>
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-ink mb-3">
-              <span class="w-5 h-5 rounded-md bg-canvas border border-borderWarm text-xs flex items-center justify-center text-muted">①</span>
-              時間與效期（自動推算）
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              <div class="bg-canvas/70 border border-borderWarm rounded-xl p-3.5">
-                <div class="text-xs text-muted mb-1">建議辦理日期區間</div>
-                <div class="text-sm font-semibold text-ink">${dateRange}</div>
-              </div>
-              <div class="bg-canvas/70 border border-borderWarm rounded-xl p-3.5">
-                <div class="text-xs text-muted mb-1">現場耗時與寄送</div>
-                <div class="text-sm font-semibold text-ink">${step.timeDesc}</div>
-              </div>
-            </div>
+          STEPS.forEach(function (s) {
+            state.completedSteps[s.id] = Boolean(parsed.completedSteps && parsed.completedSteps[s.id]);
+            const savedDocs = parsed.checkedDocs && Array.isArray(parsed.checkedDocs[s.id])
+              ? parsed.checkedDocs[s.id]
+              : [];
+            state.checkedDocs[s.id] = s.docs.map(function (_, i) { return Boolean(savedDocs[i]); });
+            state.notes[s.id] = (parsed.notes && typeof parsed.notes[s.id] === 'string') ? parsed.notes[s.id] : '';
+          });
 
-            ${warningBox ? `
-              <div class="bg-amberBg border border-amberBorder rounded-xl p-4 flex items-start gap-3">
-                <svg class="w-5 h-5 text-amberText shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <div class="text-sm text-amberText leading-relaxed">
-                  <span class="font-semibold">${warningBox.title}：</span>${warningBox.text}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- ② 去哪裡辦 -->
-          <div>
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-ink mb-2.5">
-              <span class="w-5 h-5 rounded-md bg-canvas border border-borderWarm text-xs flex items-center justify-center text-muted">②</span>
-              去哪裡辦
-            </h3>
-            <div class="bg-canvas/70 border border-borderWarm rounded-xl p-4 flex items-start gap-3">
-              <svg class="w-5 h-5 text-muted shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <p class="text-sm text-ink leading-relaxed">${step.where}</p>
-            </div>
-          </div>
-
-          <!-- ③ 備齊文件清單（可勾選 + 本步驟文件進度條） -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="flex items-center gap-2 text-sm font-semibold text-ink">
-                <span class="w-5 h-5 rounded-md bg-canvas border border-borderWarm text-xs flex items-center justify-center text-muted">③</span>
-                備齊文件清單
-              </h3>
-              <span class="text-xs font-medium ${checkedCount = totalDocs ? 'text-sage bg-sageLight px-2 py-0.5 rounded-md' : 'text-muted'}">
-                ${checkedCount}/${totalDocs} 已備齊
-              </span>
-            </div>
-
-            <!-- 本步驟文件準備進度條 -->
-            <div class="w-full h-1.5 bg-borderWarm/70 rounded-full overflow-hidden mb-3">
-              <div
-                class="h-full bg-sage rounded-full transition-all duration-300"
-                style="width: ${stepDocsPct}%"
-              ></div>
-            </div>
-
-            <div class="border border-borderWarm rounded-xl divide-y divide-borderWarm/70 overflow-hidden bg-surface">
-              ${step.docs.map((doc, idx) => {
-                const isChecked = !!docsArr[idx];
-                return `
-                  <label class="flex items-start gap-3 p-3.5 cursor-pointer hover:bg-canvas/60 transition-colors select-none">
-                    <input
-                      type="checkbox"
-                      ${isChecked ? 'checked' : ''}
-                      onchange="toggleDoc(${step.id}, ${idx})"
-                      class="mt-0.5 w-4 h-4 rounded border-borderWarm accent-[#4A6B5D] cursor-pointer shrink-0"
-                    />
-                    <span class="text-sm leading-relaxed transition-colors ${isChecked ? 'text-muted/70 line-through' : 'text-ink'}">
-                      ${doc}
-                    </span>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- ④ 注意事項 -->
-          <div>
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-ink mb-2.5">
-              <span class="w-5 h-5 rounded-md bg-canvas border border-borderWarm text-xs flex items-center justify-center text-muted">④</span>
-              注意事項
-            </h3>
-            <ul class="space-y-2 pl-1">
-              ${step.tips.map(tip => `
-                <li class="flex items-start gap-2.5 text-sm text-ink/90 leading-relaxed">
-                  <span class="w-1.5 h-1.5 rounded-full bg-muted/60 mt-2 shrink-0"></span>
-                  <span>${tip}</span>
-                </li>
-              `).join('')}
-            </ul>
-          </div>
-
-          <!-- 個人備註欄 -->
-          <div class="pt-4 border-t border-borderWarm/80">
-            <div class="flex items-center justify-between mb-2">
-              <label for="stepNoteInput" class="text-sm font-semibold text-ink">個人備註</label>
-              <span id="noteSaveStatus" class="text-[11px] text-muted">自動即時儲存</span>
-            </div>
-            <textarea
-              id="stepNoteInput"
-              rows="3"
-              placeholder="輸入預約編號、公證處電話、快遞追蹤碼或承辦人聯絡方式..."
-              class="w-full rounded-xl border border-borderWarm bg-canvas/50 focus:bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-sage/20 focus:border-sage/50 transition-all resize-y"
-            >${escapeHTML(noteValue)}</textarea>
-
-      </div>
-    </div>
-
-    <!-- 底部操作列 -->
-    <div class="px-5 sm:px-7 py-4 bg-canvas/60 border-t border-borderWarm flex items-center justify-between gap-3">
-      <button
-        type="button"
-        onclick="goPrevStep()"
-        ${step.id === 1 ? 'disabled' : ''}
-        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-borderWarm bg-surface text-sm font-medium text-ink hover:bg-canvas disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        上一步
-      </button>
-
-      <button
-        type="button"
-        onclick="completeAndNext(${step.id})"
-        class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-sage hover:bg-[#3C584C] text-surface text-sm font-medium transition-colors shadow-xs"
-      >
-        <span>${step.id < STEPS_DATA.length ? '標記完成並前往下一步' : '標記此步驟為已完成'}</span>
-        ${step.id < STEPS_DATA.length
-          ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>'
-          : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+          return state;
+        } catch (err) {
+          return fallback;
         }
-      </button>
-    </div>
-  `;
+      }
 
-  // 綁定個人備註即時儲存
-  const noteInput = document.getElementById('stepNoteInput');
-  const noteStatus = document.getElementById('noteSaveStatus');
-  noteInput.addEventListener('input', (e) => {
-    state.notes[step.id] = e.target.value;
-    saveState(false);
-    noteStatus.textContent = '已自動儲存';
-    noteStatus.classList.add('text-sage');
-    setTimeout(() => {
-      noteStatus.classList.remove('text-sage');
-    }, 1200);
-  });
-}
+      let state = loadState();
+      let toastTimer = null;
 
-function renderAll() {
-  document.getElementById('targetDateInput').value = state.targetDate;
-  updateOverallProgress();
-  renderDesktopNav();
-  renderMobileNav();
-  renderWorkbench();
-}
+      function saveState(msg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // 忽略無痕模式或空間不足錯誤，確保 UI 仍可正常操作
+        }
+        if (msg) showToast(msg);
+      }
 
-// =========================================================================
-// 5. 互動事件處理
-// =========================================================================
-window.selectStep = function(stepId) {
-  state.activeStepId = stepId;
-  saveState(false);
-  renderDesktopNav();
-  renderMobileNav();
-  renderWorkbench();
-  if (window.innerWidth < 1024) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-};
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 1800);
+      }
 
-window.setStepStatus = function(stepId, newStatus) {
-  state.statuses[stepId] = newStatus;
-  saveState('已更新步驟狀態');
-  updateOverallProgress();
-  renderDesktopNav();
-  renderMobileNav();
-  renderWorkbench();
-};
+      // =====================================================================
+      // 3. 日期計算工具
+      // =====================================================================
+      function parseDate(iso) {
+        const parts = (iso || DEFAULT_DATE).split('-');
+        return new Date(Number(parts[0]) || 2027, (Number(parts[1]) || 5) - 1, Number(parts[2]) || 20);
+      }
 
-window.toggleDoc = function(stepId, docIdx) {
-  if (!state.checkedDocs[stepId]) {
-    const step = STEPS_DATA.find(s => s.id === stepId);
-    state.checkedDocs[stepId] = step.docs.map(() => false);
-  }
-  state.checkedDocs[stepId][docIdx] = !state.checkedDocs[stepId][docIdx];
+      function addDays(date, days) {
+        const d = new Date(date.getTime());
+        d.setDate(d.getDate() + days);
+        return d;
+      }
 
-  // 勾選任一文件時，若原本為「未開始」自動切換為「進行中」
-  if (state.statuses[stepId] === 'todo' && state.checkedDocs[stepId].some(Boolean)) {
-    state.statuses[stepId] = 'in-progress';
-  }
+      function addMonths(date, months) {
+        const d = new Date(date.getTime());
+        d.setMonth(d.getMonth() + months);
+        return d;
+      }
 
-  saveState(false);
-  updateOverallProgress();
-  renderDesktopNav();
-  renderMobileNav();
-  renderWorkbench();
-};
+      function fmtDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '/' + m + '/' + day;
+      }
 
-window.goPrevStep = function() {
-  if (state.activeStepId > 1) {
-    selectStep(state.activeStepId - 1);
-  }
-};
+      function fmtRange(step, targetDate, shortForm) {
+        const start = addDays(targetDate, step.offsetStart);
+        const end = addDays(targetDate, step.offsetEnd);
+        if (step.offsetStart === step.offsetEnd) {
+          return fmtDate(start) + (shortForm ? '（當天）' : '（預計上海登記日當天）');
+        }
+        return fmtDate(start) + ' ～ ' + fmtDate(end);
+      }
 
-window.completeAndNext = function(stepId) {
-  state.statuses[stepId] = 'done';
-  if (stepId < STEPS_DATA.length) {
-    state.activeStepId = stepId + 1;
-    saveState(`步驟 0${stepId} 已完成，前往下一步`);
-  } else {
-    saveState('恭喜！所有兩岸結婚登記步驟已完成');
-  }
-  renderAll();
-  if (window.innerWidth < 1024) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-};
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
-// 預計上海登記日變更監聽
-document.getElementById('targetDateInput').addEventListener('change', (e) => {
-  if (!e.target.value) return;
-  state.targetDate = e.target.value;
-  saveState('已重新推算所有步驟日期與效期');
-  renderDesktopNav();
-  renderWorkbench();
-});
+      // =====================================================================
+      // 4. 介面渲染函式
+      // =====================================================================
+      function renderProgress() {
+        let doneSteps = 0;
+        let totalDocs = 0;
+        let doneDocs = 0;
 
-// 重設進度 Modal 控制
-const resetModal = document.getElementById('resetModal');
-function openResetModal() {
-  resetModal.classList.remove('hidden');
-  resetModal.classList.add('flex');
-}
-function closeResetModal() {
-  resetModal.classList.add('hidden');
-  resetModal.classList.remove('flex');
-}
+        STEPS.forEach(function (s) {
+          if (state.completedSteps[s.id]) doneSteps++;
+          const arr = state.checkedDocs[s.id] || [];
+          totalDocs += s.docs.length;
+          for (let i = 0; i < arr.length; i++) {
+            if (arr[i]) doneDocs++;
+          }
+        });
 
-document.getElementById('resetBtnDesktop').addEventListener('click', openResetModal);
-document.getElementById('resetBtnMobile').addEventListener('click', openResetModal);
-document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
-resetModal.addEventListener('click', (e) => {
-  if (e.target === resetModal) closeResetModal();
-});
+        const pct = Math.round((doneSteps / STEPS.length) * 100);
+        document.getElementById('overallStepsText').textContent = doneSteps + '/' + STEPS.length + ' 步驟 (' + pct + '%)';
+        document.getElementById('overallDocsText').textContent = '文件已備齊 ' + doneDocs + '/' + totalDocs;
+        document.getElementById('overallProgressFill').style.width = pct + '%';
+      }
 
-document.getElementById('confirmResetBtn').addEventListener('click', () => {
-  state = createDefaultState();
-  saveState('已重設所有進度與紀錄');
-  closeResetModal();
-  renderAll();
-});
+      function renderMobileNav() {
+        const container = document.getElementById('mobileStepList');
+        let html = '';
 
-// 頁面載入初始化
-window.addEventListener('DOMContentLoaded', () => {
-  renderAll();
-});
+        STEPS.forEach(function (s) {
+          const isActive = s.id === state.activeStepId;
+          const isDone = Boolean(state.completedSteps[s.id]);
+          const cls = 'mobile-pill' + (isDone ? ' is-done' : '') + (isActive ? ' is-active' : '');
+          const checkIcon = isDone
+            ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+            : '';
+
+          html += '<button type="button" class="' + cls + '" data-step-id="' + s.id + '">' +
+            '<span class="pill-dot ' + s.loc + '"></span>' +
+            '<span>' + s.id + '. ' + s.shortTitle + '</span>' +
+            checkIcon +
+            '</button>';
+        });
+
+        container.innerHTML = html;
+
+        const buttons = container.querySelectorAll('.mobile-pill');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectStep(Number(btn.getAttribute('data-step-id')));
+          });
+        });
+
+        const activeBtn = container.querySelector('.mobile-pill.is-active');
+        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+
+      function renderDesktopSidebar() {
+        const container = document.getElementById('desktopStepList');
+        const targetDate = parseDate(state.targetDate);
+        let html = '';
+
+        STEPS.forEach(function (s, idx) {
+          const isActive = s.id === state.activeStepId;
+          const isDone = Boolean(state.completedSteps[s.id]);
+          const cls = 'step-card-btn' + (isDone ? ' is-done' : '') + (isActive ? ' is-active' : '');
+          const indicatorContent = isDone
+            ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+            : s.id;
+
+          const docsArr = state.checkedDocs[s.id] || [];
+          const checkedCount = docsArr.filter(Boolean).length;
+
+          html += '<div class="step-node">';
+          html += '<button type="button" class="' + cls + '" data-step-id="' + s.id + '">' +
+            '<div class="step-indicator">' + indicatorContent + '</div>' +
+            '<div class="step-card-content">' +
+              '<div class="step-card-top">' +
+                '<span class="loc-badge ' + s.loc + '">' + s.locLabel + '</span>' +
+                '<span class="step-card-date">' + checkedCount + '/' + s.docs.length + ' 文件</span>' +
+              '</div>' +
+              '<div class="step-card-title">' + s.title + '</div>' +
+              '<div class="step-card-date">' + fmtRange(s, targetDate, true) + '</div>' +
+            '</div>' +
+          '</button>';
+
+          if (s.waitAfter) {
+            html += '<div class="wait-connector">' +
+              '<span class="wait-badge">' +
+                '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>' +
+                s.waitAfter +
+              '</span>' +
+            '</div>';
+          } else if (idx < STEPS.length - 1) {
+            html += '<div class="plain-connector"></div>';
+          }
+
+          html += '</div>';
+        });
+
+        container.innerHTML = html;
+
+        const buttons = container.querySelectorAll('.step-card-btn');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectStep(Number(btn.getAttribute('data-step-id')));
+          });
+        });
+      }
+
+      function renderDetailCard() {
+        const container = document.getElementById('detailCard');
+        const step = STEPS.find(function (s) { return s.id === state.activeStepId; }) || STEPS[0];
+        const targetDate = parseDate(state.targetDate);
+        const isDone = Boolean(state.completedSteps[step.id]);
+        const docsArr = state.checkedDocs[step.id] || [];
+        const checkedCount = docsArr.filter(Boolean).length;
+        const warningText = step.getWarning ? step.getWarning(targetDate) : null;
+        const memoVal = state.notes[step.id] || '';
+
+        let docsHtml = '';
+        step.docs.forEach(function (docText, idx) {
+          const isChecked = Boolean(docsArr[idx]);
+          docsHtml += '<label class="check-item' + (isChecked ? ' checked' : '') + '">' +
+            '<input type="checkbox" data-doc-idx="' + idx + '"' + (isChecked ? ' checked' : '') + ' />' +
+            '<span class="check-text">' + escapeHtml(docText) + '</span>' +
+          '</label>';
+        });
+
+        const warningHtml = warningText
+          ? '<div class="warning-box">' +
+              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>' +
+              '<div>' + escapeHtml(warningText) + '</div>' +
+            '</div>'
+          : '';
+
+        const primaryBtnText = step.id < STEPS.length
+          ? '標記本步驟完成並前往下一步'
+          : '標記本步驟為已完成';
+
+        container.innerHTML =
+          '<div class="detail-header">' +
+            '<div>' +
+              '<div class="step-meta-row">' +
+                '<span class="step-code">STEP 0' + step.id + ' / 08</span>' +
+                '<span class="loc-badge ' + step.loc + '">' + step.locLabel + '端辦理</span>' +
+                '<span class="status-badge' + (isDone ? ' done' : '') + '">' + (isDone ? '已完成' : '待辦理') + '</span>' +
+              '</div>' +
+              '<h2 class="detail-title">' + escapeHtml(step.title) + '</h2>' +
+            '</div>' +
+            '<button type="button" id="toggleDoneBtn" class="btn-toggle-done' + (isDone ? ' is-done' : '') + '">' +
+              (isDone ? '✓ 已完成（點擊取消）' : '○ 標記為已完成') +
+            '</button>' +
+          '</div>' +
+
+          '<div class="detail-body">' +
+            '<div>' +
+              '<h3 class="section-title"><span class="section-num">1</span>時間與效期（依登記日自動推算）</h3>' +
+              '<div class="info-grid">' +
+                '<div class="info-box">' +
+                  '<div class="info-label">建議辦理區間</div>' +
+                  '<div class="info-value">' + fmtRange(step, targetDate, false) + '</div>' +
+                '</div>' +
+                '<div class="info-box">' +
+                  '<div class="info-label">預估耗時</div>' +
+                  '<div class="info-value">' + escapeHtml(step.duration) + '</div>' +
+                '</div>' +
+              '</div>' +
+              warningHtml +
+            '</div>' +
+
+            '<div>' +
+              '<h3 class="section-title"><span class="section-num">2</span>去哪裡辦</h3>' +
+              '<div class="location-box">' +
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>' +
+                '<div>' + escapeHtml(step.where) + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="docs-header">' +
+                '<h3 class="section-title" style="margin-bottom:0;"><span class="section-num">3</span>應備文件清單</h3>' +
+                '<span class="docs-counter' + (checkedCount === step.docs.length ? ' all-done' : '') + '">' + checkedCount + '/' + step.docs.length + ' 已備齊</span>' +
+              '</div>' +
+              '<div class="checklist">' + docsHtml + '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<h3 class="section-title"><span class="section-num">4</span>注意事項</h3>' +
+              '<div class="tips-box">' + escapeHtml(step.note) + '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="memo-header">' +
+                '<label for="memoInput" class="section-title" style="margin-bottom:0;"><span class="section-num">5</span>個人備註</label>' +
+                '<span id="memoStatus" class="memo-status">自動儲存</span>' +
+              '</div>' +
+              '<textarea id="memoInput" class="memo-textarea" placeholder="記錄預約編號、公證處電話、寄件單號或注意事項...">' + escapeHtml(memoVal) + '</textarea>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="detail-footer">' +
+            '<button type="button" id="prevStepBtn" class="btn-secondary"' + (step.id === 1 ? ' disabled' : '') + '>← 上一步</button>' +
+            '<button type="button" id="completeNextBtn" class="btn-primary">' + primaryBtnText + '</button>' +
+          '</div>';
+
+        // 綁定卡片內互動事件
+        document.getElementById('toggleDoneBtn').addEventListener('click', function () {
+          state.completedSteps[step.id] = !state.completedSteps[step.id];
+          saveState(state.completedSteps[step.id] ? '已標記為完成' : '已取消完成狀態');
+          renderAll();
+        });
+
+        const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            const idx = Number(cb.getAttribute('data-doc-idx'));
+            state.checkedDocs[step.id][idx] = cb.checked;
+            saveState(null);
+            renderProgress();
+            renderDesktopSidebar();
+            renderDetailCard();
+          });
+        });
+
+        const memoInput = document.getElementById('memoInput');
+        const memoStatus = document.getElementById('memoStatus');
+        memoInput.addEventListener('input', function () {
+          state.notes[step.id] = memoInput.value;
+          saveState(null);
+          memoStatus.textContent = '已自動儲存';
+        });
+
+        document.getElementById('prevStepBtn').addEventListener('click', function () {
+          if (step.id > 1) selectStep(step.id - 1);
+        });
+
+        document.getElementById('completeNextBtn').addEventListener('click', function () {
+          state.completedSteps[step.id] = true;
+          if (step.id < STEPS.length) {
+            state.activeStepId = step.id + 1;
+            saveState('步驟 0' + step.id + ' 完成，前往下一步');
+          } else {
+            saveState('恭喜！所有兩岸結婚登記步驟皆已完成');
+          }
+          renderAll();
+          if (window.innerWidth <= 820) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
+
+      function selectStep(stepId) {
+        state.activeStepId = stepId;
+        saveState(null);
+        renderMobileNav();
+        renderDesktopSidebar();
+        renderDetailCard();
+      }
+
+      function renderAll() {
+        document.getElementById('targetDateInput').value = state.targetDate;
+        renderProgress();
+        renderMobileNav();
+        renderDesktopSidebar();
+        renderDetailCard();
+      }
+
+      // =====================================================================
+      // 5. 頂部日期與重設 Modal 監聽
+      // =====================================================================
+      document.getElementById('targetDateInput').addEventListener('change', function (e) {
+        if (!e.target.value) return;
+        state.targetDate = e.target.value;
+        saveState('已重新推算所有步驟日期與效期');
+        renderDesktopSidebar();
+        renderDetailCard();
+      });
+
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        resetModal.classList.add('open');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', function () {
+        resetModal.classList.remove('open');
+      });
+      resetModal.addEventListener('click', function (e) {
+        if (e.target === resetModal) resetModal.classList.remove('open');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', function () {
+        state = createDefaultState();
+        saveState('已重設所有進度');
+        resetModal.classList.remove('open');
+        renderAll();
+      });
+
+      // 啟動渲染
+      renderAll();
+    })();
   </script>
 </body>
 </html>
-
